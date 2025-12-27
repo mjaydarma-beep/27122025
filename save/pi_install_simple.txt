@@ -1,0 +1,52 @@
+Beginner install steps (Raspberry Pi OS Lite)
+
+1) Update the Pi
+   sudo apt-get update
+
+2) Enable Serial + 1-Wire
+   sudo raspi-config
+   - Interface Options -> Serial: disable login shell, enable serial port
+   - Interface Options -> 1-Wire: enable
+   Then reboot:
+   sudo reboot
+
+3) Install required packages
+   sudo apt-get install -y python3-pip python3-venv python3-rpi.gpio alsa-utils
+
+4) Copy your project files to the Pi
+   Put these files into /opt/iot_device:
+   - main.py
+   - mqtt_client.py
+   - gpio_io.py
+   - gps_reader.py
+   - temp_reader.py
+   - victron_reader.py
+   - audio_player.py
+   - config_loader.py
+   - requirements.txt
+
+   Create folders:
+   sudo mkdir -p /opt/iot_device /etc/iot_device /WAV /var/log
+
+5) Copy the config file
+   sudo cp /opt/iot_device/config.example.yaml /etc/iot_device/config.yaml
+   Edit it:
+   sudo nano /etc/iot_device/config.yaml
+
+6) Install Python libraries
+   sudo pip3 install -r /opt/iot_device/requirements.txt
+
+7) Create log file
+   sudo touch /var/log/iot_device.log
+   sudo chown pi:pi /var/log/iot_device.log
+
+8) Install systemd service
+   Copy iot_device.service to:
+   /etc/systemd/system/iot_device.service
+
+9) Start the service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now iot_device.service
+
+10) Check it is running
+    sudo systemctl status iot_device.service

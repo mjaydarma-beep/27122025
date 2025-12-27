@@ -1,0 +1,67 @@
+# /etc/iot_device/config.yaml
+mqtt:
+  broker: "172.245.63.236"
+  port: 1883
+  topic_prefix: "iot"
+  hub_id: "hub01"
+  device_id: "device01"
+  client_id: "pi4-device01"
+  keepalive: 30
+
+telemetry_interval_s: 10
+
+logging:
+  level: "INFO"
+  log_file: "/var/log/iot_device.log"
+
+gpio:
+  poll_interval_ms: 50
+  debounce_ms: 50
+  simulate: false
+  simulate_input_period_s: 5
+  call_button: "call_btn"
+  call_indicator_output: "call_led"
+  outputs:
+    - name: "relay1"
+      pin: 17
+      initial: 0
+    - name: "relay2"
+      pin: 27
+      initial: 0
+    - name: "call_led"
+      pin: 22
+      initial: 0
+  inputs:
+    - name: "input1"
+      pin: 5
+      pull: "up"
+    - name: "input2"
+      pin: 6
+      pull: "up"
+    - name: "call_btn"
+      pin: 13
+      pull: "up"
+
+gps:
+  enabled: true
+  simulate: false
+  simulate_interval_s: 2
+  port: "/dev/serial0"
+  baud: 9600
+
+temperature:
+  enabled: true
+  simulate: false
+  interval_s: 15
+  w1_base: "/sys/bus/w1/devices"
+  sensor_id: null
+
+audio:
+  wav_dir: "/WAV"
+
+victron:
+  enabled: true
+  simulate: false
+  simulate_interval_s: 3
+  port: "/dev/ttyUSB0"
+  baud: 19200

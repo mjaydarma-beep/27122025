@@ -1,0 +1,77 @@
+Act as a senior IoT/embedded engineer.
+
+Build the Raspberry Pi 4 (Raspberry Pi OS Lite) “edge device” software FIRST, without requiring any dashboard code yet.
+
+Connectivity:
+- MQTT broker: 172.245.63.236 port 1883
+- No username/password
+- Device internet via Teltronic RU851 router (normal internet, nothing special needed)
+
+Main features on Raspberry Pi:
+1) MQTT client (robust)
+   - Auto reconnect
+   - Last Will message (offline)
+   - Publish online state on connect
+   - Structured JSON payloads
+   - Use a scalable topic structure for many devices
+
+2) GPIO
+   - Control 3 outputs (relay/MOSFET) via MQTT command topics
+   - Read 3 digital inputs with debounce
+   - Publish input changes as events
+
+3) GPS (NEO-8)
+   - Read NMEA from serial (port configurable: /dev/serial0 or /dev/ttyUSB0)
+   - Parse latitude/longitude/speed/time
+   - Publish GPS data when valid
+
+4) Temperature sensor
+   - Support DS18B20 1-Wire first (read from /sys/bus/w1/devices)
+   - Publish temperature periodically
+
+5) Play WAV
+   - WAV files stored in /WAV
+   - When MQTT command cmd/play_wav is received, play the requested WAV using aplay (ALSA)
+   - Non-blocking behavior (don’t freeze telemetry)
+
+6) Show message
+   - When MQTT cmd/show_message is received, print to console and log file
+
+7) “Call button” event (no real-time audio yet)
+   - A specific input pin is call_button in config
+   - When pressed: publish event call_request
+   - Also optionally set an output as call_indicator ON until cmd/end_call received
+   - Prepare architecture hooks for future two-way audio (don’t implement full audio streaming yet)
+
+8) Victron MPPT via VE.Direct
+   - Read VE.Direct text frames from serial (VE.Direct-to-USB)
+   - Parse and publish PV/Battery/Load (best-effort mapping)
+   - Include raw frame in telemetry for debugging
+
+Architecture requirements:
+- Use Python 3 with asyncio
+- Modular files: main.py, mqtt_client.py, gpio_io.py, gps_reader.py, temp_reader.py, victron_reader.py, audio_player.py, config_loader.py
+- Config file at /etc/iot_device/config.yaml (YAML). Include a complete example config.
+- Provide requirements.txt
+- Provide systemd service file to run at boot: /etc/systemd/system/iot_device.service
+- Provide install steps for Raspberry Pi OS Lite (enable serial, enable 1-wire, pip install, enable service)
+- Add good logging, error handling, and graceful shutdown.
+
+Topic contract (MUST follow exactly):
+Let base = {topic_prefix}/{hub_id}/{device_id}
+Publish:
+- base/status (retain): {"online":true/false,"ts":...}
+- base/telemetry: {"inputs":..., "outputs":..., "gps":..., "temp_c":..., "victron":...}
+- base/event: events like input_change, call_request, output_set, error, message_shown
+Subscribe:
+- base/cmd/set_output     payload {"name":"relay1","value":0/1}
+- base/cmd/play_wav       payload {"file":"alert.wav"}
+- base/cmd/show_message   payload {"text":"hello"}
+- base/cmd/end_call       payload {}
+
+Deliver:
+- Full code for all files
+- Example config.yaml
+- Systemd unit file
+- Clear commands to test using mosquitto_pub/mosquitto_sub
+Keep code production-quality and readable.

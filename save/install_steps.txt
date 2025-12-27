@@ -1,0 +1,45 @@
+Install steps (Raspberry Pi OS Lite)
+
+1) Enable serial and 1-Wire
+   - sudo raspi-config
+     - Interface Options -> Serial: disable login shell, enable hardware
+     - Interface Options -> 1-Wire: enable
+   - Or edit /boot/config.txt:
+     - enable_uart=1
+     - dtoverlay=w1-gpio
+
+2) Install packages
+   - sudo apt-get update
+   - sudo apt-get install -y python3-pip python3-venv python3-rpi.gpio alsa-utils
+
+3) Deploy code
+   - sudo mkdir -p /opt/iot_device /etc/iot_device /WAV /var/log
+   - Copy project files to /opt/iot_device
+   - Copy config.example.yaml to /etc/iot_device/config.yaml and edit IDs/pins/ports
+   - sudo touch /var/log/iot_device.log && sudo chown pi:pi /var/log/iot_device.log
+
+4) Install Python deps
+   - sudo pip3 install -r /opt/iot_device/requirements.txt
+
+5) Install and enable service
+   - Copy iot_device.service to /etc/systemd/system/iot_device.service
+   - sudo systemctl daemon-reload
+   - sudo systemctl enable --now iot_device.service
+   - sudo systemctl status iot_device.service
+
+MQTT test commands
+
+Subscribe:
+  mosquitto_sub -h 172.245.63.236 -t 'iot/hub01/device01/#' -v
+
+Set output:
+  mosquitto_pub -h 172.245.63.236 -t 'iot/hub01/device01/cmd/set_output' -m '{"name":"relay1","value":1}'
+
+Play WAV:
+  mosquitto_pub -h 172.245.63.236 -t 'iot/hub01/device01/cmd/play_wav' -m '{"file":"alert.wav"}'
+
+Show message:
+  mosquitto_pub -h 172.245.63.236 -t 'iot/hub01/device01/cmd/show_message' -m '{"text":"hello"}'
+
+End call:
+  mosquitto_pub -h 172.245.63.236 -t 'iot/hub01/device01/cmd/end_call' -m '{}'
